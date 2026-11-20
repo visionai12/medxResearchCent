@@ -1,0 +1,6 @@
+{
+  "name": "MedX Research Center",
+  "description": "Your Trusted Partner in Medical Research & Scientific Publication. Supporting medical professionals, clinicians, researchers, and students with expert scientific guidance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
