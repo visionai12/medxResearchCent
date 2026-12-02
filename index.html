@@ -3,12 +3,84 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MedX Research Center</title>
+    <script>
+      // Canonicalization: send www.medxrc.com to medxrc.com so there is a single address.
+      if (location.hostname === 'www.medxrc.com') {
+        location.replace('https://medxrc.com' + location.pathname + location.search + location.hash);
+      }
+    </script>
+
+    <title>MedX Research Center | Medical Research &amp; Scientific Publication Support</title>
+    <meta
+      name="description"
+      content="MedX Research Center provides expert medical research support, manuscript preparation and scientific publication guidance for doctors, clinicians, researchers and students."
+    />
+    <meta
+      name="keywords"
+      content="medical research, scientific publication, manuscript support, research support, clinical research, medical writing, MedX Research Center"
+    />
+    <meta name="author" content="MedX Research Center" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="theme-color" content="#1E3A5F" />
+    <link rel="canonical" href="https://medxrc.com/" />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="MedX Research Center" />
+    <meta property="og:title" content="MedX Research Center | Medical Research &amp; Scientific Publication Support" />
+    <meta
+      property="og:description"
+      content="Expert medical research support, manuscript preparation and scientific publication guidance for doctors, clinicians, researchers and students."
+    />
+    <meta property="og:url" content="https://medxrc.com/" />
+    <meta property="og:image" content="https://i.imgur.com/T8C5u8W.jpeg" />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="MedX Research Center | Medical Research &amp; Scientific Publication Support" />
+    <meta
+      name="twitter:description"
+      content="Expert medical research support, manuscript preparation and scientific publication guidance."
+    />
+    <meta name="twitter:image" content="https://i.imgur.com/T8C5u8W.jpeg" />
+
     <link rel="icon" type="image/jpeg" href="https://i.imgur.com/T8C5u8W.jpeg" />
+    <link rel="apple-touch-icon" href="https://i.imgur.com/T8C5u8W.jpeg" />
+
+    <!-- Fonts: loaded without blocking the first render -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      onload="this.onload=null;this.rel='stylesheet'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      />
+    </noscript>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "MedX Research Center",
+        "url": "https://medxrc.com/",
+        "logo": "https://i.imgur.com/T8C5u8W.jpeg",
+        "description": "Medical research support and scientific publication guidance for medical professionals, clinicians, researchers and students.",
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "telephone": "+44-7956-950181",
+          "contactType": "customer support",
+          "availableLanguage": "English"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
