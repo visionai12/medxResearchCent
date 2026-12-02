@@ -111,6 +111,7 @@ export default function Hero({ setCurrentPage }: HeroProps) {
                   alt="MedX Research Logo Graphic"
                   className="w-40 h-40 object-contain transition-transform duration-500 group-hover:scale-110"
                   referrerPolicy="no-referrer"
+                decoding="async"
                 />
               </div>
 
