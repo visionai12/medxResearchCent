@@ -9,6 +9,7 @@ import Membership from './components/Membership';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
 import Footer from './components/Footer';
 import { PageType } from './types';
+import { usePageMeta } from './hooks/usePageMeta';
 
 const getInitialPage = (): PageType => {
   const path = window.location.pathname.replace(/\/$/, ''); // strip trailing slash
@@ -23,6 +24,8 @@ const getInitialPage = (): PageType => {
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageType>(getInitialPage());
   const [serviceContext, setServiceContext] = useState<string>('');
+
+  usePageMeta(currentPage);
 
   useEffect(() => {
     const handlePopState = () => {

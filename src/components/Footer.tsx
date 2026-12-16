@@ -49,6 +49,7 @@ export default function Footer({ setCurrentPage }: FooterProps) {
                   alt="MedX Research Center Logo"
                   className="h-full w-full object-cover"
                   referrerPolicy="no-referrer"
+                decoding="async"
                 />
               </div>
               <div className="flex flex-col">
