@@ -5,14 +5,14 @@ const SITE_URL = 'https://medxrc.com';
 
 const PAGE_META: Record<PageType, { title: string; description: string }> = {
   home: {
-    title: 'MedX Research Center | Medical Research & Scientific Publication Support',
+    title: 'Medical Research Consultancy UK | MedX Research Center',
     description:
-      'MedX Research Center provides expert medical research support, manuscript preparation and scientific publication guidance for doctors, clinicians, researchers and students.',
+      'MedX Research Center provides medical research consultation, statistical analysis, biostatistics, medical writing, and scientific publication support for researchers across the UK.',
   },
   services: {
-    title: 'Medical Research Support Services | MedX Research Center',
+    title: 'Statistical Analysis & Medical Writing Services UK | MedX Research Center',
     description:
-      'Explore our medical research services: study design, data analysis, manuscript writing, journal selection and scientific publication support for healthcare professionals.',
+      'Medical research consultancy services across the UK: statistical analysis, biostatistics, medical writing, manuscript editing and scientific publication support.',
   },
   'research-support': {
     title: 'Medical Research Support Framework | MedX Research Center',
@@ -30,9 +30,9 @@ const PAGE_META: Record<PageType, { title: string; description: string }> = {
       'Join MedX Research Center membership for ongoing medical research mentoring, manuscript review and scientific publication support.',
   },
   contact: {
-    title: 'Contact Us | Medical Research Consultation | MedX Research Center',
+    title: 'Clinical Research Consultation UK | Contact MedX Research Center',
     description:
-      'Contact MedX Research Center to discuss your medical research project, manuscript or scientific publication. Reach us by form or WhatsApp.',
+      'Contact MedX Research Center for clinical research consultation, statistical analysis, medical writing and scientific publication support across the UK. Reach us by form or WhatsApp.',
   },
 };
 
