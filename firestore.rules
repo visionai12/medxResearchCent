@@ -1,0 +1,495 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'admin2@visionaiautomation.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isManager() {
+      return isVerifiedUser()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'manager';
+    }
+
+    function isEmailString(val) {
+      return val is string
+        && val.size() >= 3
+        && val.size() <= 254
+        && val.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isBoundedIdList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || isValidId(arr[0]));
+    }
+
+    function isBoundedEmailList(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || isEmailString(arr[0]));
+    }
+
+    function isValidPhaseList(phases) {
+      return phases is list
+        && phases.size() <= 20
+        && (
+          phases.size() == 0 || (
+            phases[0] is map
+            && phases[0].keys().hasAll(['id', 'title', 'description', 'status', 'dueDate', 'notes'])
+            && phases[0].keys().hasOnly(['id', 'title', 'description', 'status', 'dueDate', 'notes'])
+            && phases[0].id is string && phases[0].id.size() >= 1 && phases[0].id.size() <= 64
+            && phases[0].title is string && phases[0].title.size() >= 1 && phases[0].title.size() <= 150
+            && phases[0].description is string && phases[0].description.size() <= 1000
+            && phases[0].status in ['pending', 'in_progress', 'completed']
+            && phases[0].dueDate is string && phases[0].dueDate.size() <= 40
+            && phases[0].notes is string && phases[0].notes.size() <= 1000
+          )
+        );
+    }
+
+    // Entity Blueprint: UserProfile
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'canViewData', 'managedByAdminIds', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'institution', 'specialty', 'role', 'canViewData', 'managedByAdminIds', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && isEmailString(data.email)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && (!('institution' in data) || (data.institution is string && data.institution.size() <= 160))
+        && (!('specialty' in data) || (data.specialty is string && data.specialty.size() <= 120))
+        && data.role in ['member', 'manager', 'admin']
+        && data.canViewData is bool
+        && isBoundedIdList(data.managedByAdminIds, 10)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity Blueprint: AdminRecord
+    function isValidAdminRecord(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'grantedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt'])
+        && isValidId(data.uid)
+        && data.uid == userId
+        && isEmailString(data.email)
+        && isValidId(data.grantedBy)
+        && data.createdAt is timestamp;
+    }
+
+    // Entity Blueprint: ResearchProject
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'title', 'summary', 'category', 'status', 'createdBy', 'createdByEmail',
+          'managerId', 'managerEmail', 'phases', 'adminUids', 'participantUids',
+          'participantEmails', 'dataViewerUids', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'summary', 'category', 'status', 'createdBy', 'createdByEmail',
+          'managerId', 'managerEmail', 'phases', 'adminUids', 'participantUids',
+          'participantEmails', 'dataViewerUids', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 3 && data.title.size() <= 200
+        && data.summary is string && data.summary.size() <= 3000
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 100
+        && data.status in ['planning', 'active', 'review', 'completed']
+        && isValidId(data.createdBy)
+        && isEmailString(data.createdByEmail)
+        && isValidId(data.managerId)
+        && isEmailString(data.managerEmail)
+        && isValidPhaseList(data.phases)
+        && isBoundedIdList(data.adminUids, 10)
+        && isBoundedIdList(data.participantUids, 50)
+        && isBoundedEmailList(data.participantEmails, 50)
+        && isBoundedIdList(data.dataViewerUids, 50)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity Blueprint: ProjectParticipant
+    function isValidParticipant(data, projectId) {
+      return data.keys().hasAll([
+          'projectId', 'uid', 'email', 'name', 'projectRole', 'notifyByEmail',
+          'addedBy', 'projectManagerId', 'visibleToUids', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'projectId', 'uid', 'email', 'name', 'projectRole', 'notifyByEmail',
+          'addedBy', 'projectManagerId', 'visibleToUids', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.projectId)
+        && data.projectId == projectId
+        && data.uid is string && data.uid.size() <= 128
+        && isEmailString(data.email)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.projectRole is string && data.projectRole.size() >= 1 && data.projectRole.size() <= 80
+        && data.notifyByEmail is bool
+        && isValidId(data.addedBy)
+        && isValidId(data.projectManagerId)
+        && isBoundedIdList(data.visibleToUids, 60)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity Blueprint: ProjectUpdate
+    function isValidProjectUpdate(data, projectId) {
+      return data.keys().hasAll([
+          'projectId', 'projectTitle', 'subject', 'message', 'phaseTitle',
+          'sentByUid', 'sentByEmail', 'sentByName', 'recipientEmails',
+          'emailStatus', 'sentCount', 'visibleToUids', 'visibleToEmails', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'projectId', 'projectTitle', 'subject', 'message', 'phaseTitle',
+          'sentByUid', 'sentByEmail', 'sentByName', 'recipientEmails',
+          'emailStatus', 'sentCount', 'visibleToUids', 'visibleToEmails', 'createdAt'
+        ])
+        && isValidId(data.projectId)
+        && data.projectId == projectId
+        && data.projectTitle is string && data.projectTitle.size() >= 1 && data.projectTitle.size() <= 200
+        && data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 200
+        && data.message is string && data.message.size() >= 3 && data.message.size() <= 5000
+        && data.phaseTitle is string && data.phaseTitle.size() <= 150
+        && isValidId(data.sentByUid)
+        && data.sentByUid == request.auth.uid
+        && isEmailString(data.sentByEmail)
+        && data.sentByName is string && data.sentByName.size() >= 1 && data.sentByName.size() <= 120
+        && isBoundedEmailList(data.recipientEmails, 50)
+        && data.emailStatus in ['sent_via_gmail', 'recorded_only', 'partial_failure']
+        && data.sentCount is int && data.sentCount >= 0 && data.sentCount <= 50
+        && isBoundedIdList(data.visibleToUids, 60)
+        && isBoundedEmailList(data.visibleToEmails, 50)
+        && data.createdAt is timestamp;
+    }
+
+    // Entity Blueprint: CommunityApplication
+    function isValidCommunityApplication(data) {
+      return data.keys().hasAll([
+          'fullName', 'email', 'phone', 'profession', 'institution', 'country',
+          'researchInterest', 'motivation', 'agreedToGuidelines', 'applicantUid',
+          'status', 'adminUids', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'fullName', 'email', 'phone', 'profession', 'institution', 'country',
+          'researchInterest', 'motivation', 'agreedToGuidelines', 'applicantUid',
+          'status', 'adminUids', 'createdAt', 'updatedAt'
+        ])
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && isEmailString(data.email)
+        && data.phone is string && data.phone.size() <= 40
+        && data.profession is string && data.profession.size() >= 2 && data.profession.size() <= 80
+        && data.institution is string && data.institution.size() >= 2 && data.institution.size() <= 160
+        && data.country is string && data.country.size() >= 2 && data.country.size() <= 100
+        && data.researchInterest is string && data.researchInterest.size() >= 2 && data.researchInterest.size() <= 200
+        && data.motivation is string && data.motivation.size() <= 1500
+        && data.agreedToGuidelines is bool && data.agreedToGuidelines == true
+        && data.applicantUid is string && data.applicantUid.size() <= 128
+        && data.status in ['pending', 'approved', 'declined']
+        && isBoundedIdList(data.adminUids, 10)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function canReadProjectData(projData) {
+      return isAdmin()
+        || (isVerifiedUser() && (
+          projData.createdBy == request.auth.uid
+          || projData.managerId == request.auth.uid
+          || request.auth.uid in projData.adminUids
+          || request.auth.uid in projData.participantUids
+          || request.auth.uid in projData.dataViewerUids
+          || request.auth.token.email in projData.participantEmails
+        ));
+    }
+
+    // 1. User profiles & permissions
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isVerifiedUser() && (
+        (isBootstrappedAdmin() && resource.data.uid is string)
+        || request.auth.uid in resource.data.managedByAdminIds
+        || resource.data.uid == request.auth.uid
+      );
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (isBootstrappedAdmin() && incoming().role == 'admin' && incoming().canViewData == true)
+          || (incoming().role == 'member' && incoming().canViewData == false)
+        );
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isOwner(userId)
+            && incoming().role == existing().role
+            && incoming().canViewData == existing().canViewData
+            && incoming().managedByAdminIds == existing().managedByAdminIds
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'institution', 'specialty', 'email', 'updatedAt'])
+          )
+          || (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'canViewData', 'managedByAdminIds', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // 2. Authoritative Admin registry
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isVerifiedUser() && (
+        (isBootstrappedAdmin() && resource.data.uid is string)
+        || resource.data.uid == request.auth.uid
+        || resource.data.grantedBy == request.auth.uid
+      );
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isAdmin()
+        && isValidAdminRecord(incoming(), userId)
+        && incoming().grantedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isVerifiedUser() && isValidId(userId) && isAdmin() && userId != request.auth.uid;
+    }
+
+    // 3. Research Projects & Phases
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && canReadProjectData(existing());
+      allow list: if isVerifiedUser() && (
+        (isBootstrappedAdmin() && resource.data.createdAt is timestamp)
+        || resource.data.createdBy == request.auth.uid
+        || resource.data.managerId == request.auth.uid
+        || request.auth.uid in resource.data.adminUids
+        || request.auth.uid in resource.data.participantUids
+        || request.auth.uid in resource.data.dataViewerUids
+        || request.auth.token.email in resource.data.participantEmails
+      );
+
+      allow create: if isVerifiedUser()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdByEmail == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (isAdmin() || isManager());
+
+      allow update: if isVerifiedUser()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdByEmail == existing().createdByEmail
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'summary', 'category', 'status', 'managerId', 'managerEmail',
+              'phases', 'adminUids', 'participantUids', 'participantEmails', 'dataViewerUids', 'updatedAt'
+            ])
+          )
+          || (
+            isManager()
+            && existing().status != 'completed'
+            && (existing().createdBy == request.auth.uid || existing().managerId == request.auth.uid)
+            && incoming().adminUids == existing().adminUids
+            && incoming().dataViewerUids == existing().dataViewerUids
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'summary', 'category', 'status', 'phases',
+              'participantUids', 'participantEmails', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isVerifiedUser() && isValidId(projectId) && isAdmin();
+
+      // 4. Master-gated Project Participants subcollection
+      match /participants/{participantId} {
+        allow get: if isValidId(projectId)
+          && isValidId(participantId)
+          && exists(/databases/$(database)/documents/projects/$(projectId))
+          && canReadProjectData(get(/databases/$(database)/documents/projects/$(projectId)).data);
+
+        allow list: if isVerifiedUser() && (
+          (isBootstrappedAdmin() && resource.data.createdAt is timestamp)
+          || resource.data.addedBy == request.auth.uid
+          || resource.data.projectManagerId == request.auth.uid
+          || resource.data.uid == request.auth.uid
+          || resource.data.email == request.auth.token.email
+          || request.auth.uid in resource.data.visibleToUids
+        );
+
+        allow create: if isVerifiedUser()
+          && isValidId(projectId)
+          && isValidId(participantId)
+          && isValidParticipant(incoming(), projectId)
+          && incoming().addedBy == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/projects/$(projectId))
+          && (
+            isAdmin()
+            || (
+              isManager()
+              && (
+                get(/databases/$(database)/documents/projects/$(projectId)).data.createdBy == request.auth.uid
+                || get(/databases/$(database)/documents/projects/$(projectId)).data.managerId == request.auth.uid
+              )
+            )
+          );
+
+        allow update: if isVerifiedUser()
+          && isValidId(projectId)
+          && isValidId(participantId)
+          && isValidParticipant(incoming(), projectId)
+          && incoming().projectId == existing().projectId
+          && incoming().addedBy == existing().addedBy
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'projectRole', 'notifyByEmail', 'uid', 'visibleToUids', 'updatedAt'])
+          && exists(/databases/$(database)/documents/projects/$(projectId))
+          && (
+            isAdmin()
+            || (
+              isManager()
+              && (
+                get(/databases/$(database)/documents/projects/$(projectId)).data.createdBy == request.auth.uid
+                || get(/databases/$(database)/documents/projects/$(projectId)).data.managerId == request.auth.uid
+              )
+            )
+          );
+
+        allow delete: if isVerifiedUser()
+          && isValidId(projectId)
+          && isValidId(participantId)
+          && exists(/databases/$(database)/documents/projects/$(projectId))
+          && (
+            isAdmin()
+            || (
+              isManager()
+              && (
+                get(/databases/$(database)/documents/projects/$(projectId)).data.createdBy == request.auth.uid
+                || get(/databases/$(database)/documents/projects/$(projectId)).data.managerId == request.auth.uid
+              )
+            )
+          );
+      }
+
+      // 5. Master-gated Project Updates & Email Notification Audit Log
+      match /updates/{updateId} {
+        allow get: if isValidId(projectId)
+          && isValidId(updateId)
+          && exists(/databases/$(database)/documents/projects/$(projectId))
+          && canReadProjectData(get(/databases/$(database)/documents/projects/$(projectId)).data);
+
+        allow list: if isVerifiedUser() && (
+          (isBootstrappedAdmin() && resource.data.createdAt is timestamp)
+          || resource.data.sentByUid == request.auth.uid
+          || request.auth.uid in resource.data.visibleToUids
+          || request.auth.token.email in resource.data.visibleToEmails
+        );
+
+        allow create: if isVerifiedUser()
+          && isValidId(projectId)
+          && isValidId(updateId)
+          && isValidProjectUpdate(incoming(), projectId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/projects/$(projectId))
+          && (
+            isAdmin()
+            || (
+              isManager()
+              && (
+                get(/databases/$(database)/documents/projects/$(projectId)).data.createdBy == request.auth.uid
+                || get(/databases/$(database)/documents/projects/$(projectId)).data.managerId == request.auth.uid
+              )
+            )
+          );
+
+        allow update, delete: if false;
+      }
+    }
+
+    // 6. Community Membership Applications (replaces external Google Form)
+    match /communityApplications/{applicationId} {
+      allow get: if isValidId(applicationId)
+        && (isAdmin() || (isVerifiedUser() && existing().applicantUid == request.auth.uid));
+
+      allow list: if isVerifiedUser() && (
+        (isBootstrappedAdmin() && resource.data.createdAt is timestamp)
+        || resource.data.applicantUid == request.auth.uid
+        || request.auth.uid in resource.data.adminUids
+      );
+
+      allow create: if isValidId(applicationId)
+        && isValidCommunityApplication(incoming())
+        && incoming().status == 'pending'
+        && incoming().adminUids.size() == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (isVerifiedUser() && incoming().applicantUid == request.auth.uid)
+          || (!isSignedIn() && incoming().applicantUid == '')
+        );
+
+      allow update: if isVerifiedUser()
+        && isValidId(applicationId)
+        && isAdmin()
+        && isValidCommunityApplication(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminUids', 'updatedAt']);
+
+      allow delete: if isVerifiedUser() && isValidId(applicationId) && isAdmin();
+    }
+  }
+}

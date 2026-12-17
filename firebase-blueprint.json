@@ -1,0 +1,470 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered user account profile, role assignment, and data-viewing permissions.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email address.",
+          "minLength": 3,
+          "maxLength": 254,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User full name.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "institution": {
+          "type": "string",
+          "description": "Hospital, university, or research institution.",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "specialty": {
+          "type": "string",
+          "description": "Medical specialty or research role.",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["member", "manager", "admin"],
+          "description": "Access role assigned by an admin; self-registration defaults to 'member'."
+        },
+        "canViewData": {
+          "type": "boolean",
+          "description": "Whether an admin has granted this user rights to view shared project data."
+        },
+        "managedByAdminIds": {
+          "type": "array",
+          "description": "Bounded list (max 10) of admin UIDs authorized to list this user record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account was last updated."
+        }
+      },
+      "required": ["uid", "email", "displayName", "role", "canViewData", "managedByAdminIds", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authoritative registry document granting admin privileges to a user UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "ResearchProject": {
+      "title": "ResearchProject",
+      "description": "Medical research project created by an admin or manager, including structured phases and access lists.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 3000
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "status": {
+          "type": "string",
+          "enum": ["planning", "active", "review", "completed"]
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdByEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "managerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "managerEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "phases": {
+          "type": "array",
+          "description": "Bounded list (max 20) of research project phase objects."
+        },
+        "adminUids": {
+          "type": "array",
+          "description": "Bounded list (max 10) of admin UIDs with full visibility."
+        },
+        "participantUids": {
+          "type": "array",
+          "description": "Bounded list (max 50) of registered participant UIDs."
+        },
+        "participantEmails": {
+          "type": "array",
+          "description": "Bounded list (max 50) of participant email addresses."
+        },
+        "dataViewerUids": {
+          "type": "array",
+          "description": "Bounded list (max 50) of user UIDs granted right to see project data."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "summary",
+        "category",
+        "status",
+        "createdBy",
+        "createdByEmail",
+        "managerId",
+        "managerEmail",
+        "phases",
+        "adminUids",
+        "participantUids",
+        "participantEmails",
+        "dataViewerUids",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProjectParticipant": {
+      "title": "ProjectParticipant",
+      "description": "Participant enrolled in a research project with notification preference.",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "projectRole": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "notifyByEmail": {
+          "type": "boolean"
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectManagerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "visibleToUids": {
+          "type": "array",
+          "description": "Bounded list (max 60) of UIDs allowed to view this participant list."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "projectId",
+        "uid",
+        "email",
+        "name",
+        "projectRole",
+        "notifyByEmail",
+        "addedBy",
+        "projectManagerId",
+        "visibleToUids",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProjectUpdate": {
+      "title": "ProjectUpdate",
+      "description": "Project update and email notification record sent by an admin or manager.",
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "message": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 5000
+        },
+        "phaseTitle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 150
+        },
+        "sentByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sentByEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "sentByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "recipientEmails": {
+          "type": "array",
+          "description": "Bounded list (max 50) of participant emails notified."
+        },
+        "emailStatus": {
+          "type": "string",
+          "enum": ["sent_via_gmail", "recorded_only", "partial_failure"]
+        },
+        "sentCount": {
+          "type": "integer"
+        },
+        "visibleToUids": {
+          "type": "array",
+          "description": "Bounded list (max 60) of UIDs allowed to view this update."
+        },
+        "visibleToEmails": {
+          "type": "array",
+          "description": "Bounded list (max 50) of participant emails allowed to view this update."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "projectId",
+        "projectTitle",
+        "subject",
+        "message",
+        "phaseTitle",
+        "sentByUid",
+        "sentByEmail",
+        "sentByName",
+        "recipientEmails",
+        "emailStatus",
+        "sentCount",
+        "visibleToUids",
+        "visibleToEmails",
+        "createdAt"
+      ]
+    },
+    "CommunityApplication": {
+      "title": "CommunityApplication",
+      "description": "Community membership application submitted via the Join Our Community portal.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "profession": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "institution": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "country": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "researchInterest": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 200
+        },
+        "motivation": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1500
+        },
+        "agreedToGuidelines": {
+          "type": "boolean"
+        },
+        "applicantUid": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "declined"]
+        },
+        "adminUids": {
+          "type": "array",
+          "description": "Bounded list (max 10) of admin UIDs synced for application review."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "fullName",
+        "email",
+        "phone",
+        "profession",
+        "institution",
+        "country",
+        "researchInterest",
+        "motivation",
+        "agreedToGuidelines",
+        "applicantUid",
+        "status",
+        "adminUids",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Registered users, roles (member/manager/admin), and data access flags."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authoritative admin role registry."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ResearchProject" },
+      "description": "Research projects with structured phases and role-scoped visibility lists."
+    },
+    "/projects/{projectId}/participants/{participantId}": {
+      "schema": { "$ref": "#/entities/ProjectParticipant" },
+      "description": "Participants assigned to a research project."
+    },
+    "/projects/{projectId}/updates/{updateId}": {
+      "schema": { "$ref": "#/entities/ProjectUpdate" },
+      "description": "Immutable log of project updates and email notifications sent to participants."
+    },
+    "/communityApplications/{applicationId}": {
+      "schema": { "$ref": "#/entities/CommunityApplication" },
+      "description": "Community membership applications submitted through the Join Our Community page."
+    }
+  }
+}

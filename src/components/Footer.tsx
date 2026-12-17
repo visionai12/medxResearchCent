@@ -16,6 +16,7 @@ export default function Footer({ setCurrentPage }: FooterProps) {
     { name: 'Research Support', id: 'research-support' as const },
     { name: 'Contact Form', id: 'contact' as const },
     { name: 'Membership Portal', id: 'membership' as const },
+    { name: 'Research Portal', id: 'portal' as const },
   ];
 
   const servicesList = [
@@ -43,14 +44,24 @@ export default function Footer({ setCurrentPage }: FooterProps) {
           {/* Column 1: Brand Info */}
           <div className="lg:col-span-4 space-y-6">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-lg overflow-hidden bg-white p-0.5 border-2 border-[#E5E8EB]">
-                <img
-                  src="https://i.imgur.com/T8C5u8W.jpeg"
-                  alt="MedX Research Center Logo"
-                  className="h-full w-full object-cover"
-                  referrerPolicy="no-referrer"
-                decoding="async"
-                />
+              <div className="h-10 w-10 rounded-lg overflow-hidden bg-white p-1 border-2 border-[#E5E8EB] flex items-center justify-center">
+                <picture className="h-full w-full flex items-center justify-center">
+                  <source type="image/avif" srcSet="/images/logo.avif" />
+                  <source type="image/webp" srcSet="/images/logo.webp" />
+                  <source type="image/png" srcSet="/images/logo.png" />
+                  <img
+                    src="/images/logo.png"
+                    alt="MedX Research Center Logo"
+                    width="40"
+                    height="40"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-contain"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = 'https://i.imgur.com/Gm3EMvW.png';
+                    }}
+                  />
+                </picture>
               </div>
               <div className="flex flex-col">
                 <span className="font-display font-serif font-bold text-lg leading-none text-white uppercase tracking-wide">

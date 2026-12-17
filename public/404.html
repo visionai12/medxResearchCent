@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Page Not Found (404) | MedX Research Center</title>
+    <meta name="robots" content="noindex, follow" />
+    <meta name="description" content="The page you requested could not be found on MedX Research Center." />
+    <link rel="icon" type="image/webp" href="/images/logo.webp" />
+    <link rel="alternate icon" type="image/png" href="/images/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --navy: #1E3A5F;
+        --teal: #3D9A9E;
+        --teal-hover: #2F7D80;
+        --blue: #4FA3D1;
+        --off-white: #FAFBFC;
+        --gray-bg: #F0F2F5;
+        --charcoal: #2D3436;
+        --medium-gray: #7A8A99;
+        --border: #E5E8EB;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background-color: var(--off-white);
+        color: var(--charcoal);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      header {
+        background: var(--navy);
+        color: #fff;
+        padding: 1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        color: #fff;
+      }
+      .brand img {
+        width: 36px;
+        height: 36px;
+        border-radius: 6px;
+        object-fit: contain;
+        background: #fff;
+        padding: 2px;
+      }
+      .brand-name {
+        font-family: 'Lora', Georgia, serif;
+        font-weight: 700;
+        font-size: 1rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .brand-sub {
+        font-size: 0.65rem;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+        color: var(--blue);
+        display: block;
+      }
+      main {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 4rem 1.5rem;
+        text-align: center;
+      }
+      .container {
+        max-width: 640px;
+        width: 100%;
+        margin: 0 auto;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.35rem 1rem;
+        border-radius: 9999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        background: rgba(30, 58, 95, 0.06);
+        color: var(--navy);
+        border: 1px solid rgba(30, 58, 95, 0.15);
+        margin-bottom: 1.5rem;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #f43f5e;
+      }
+      .error-code {
+        font-family: 'Lora', Georgia, serif;
+        font-size: clamp(4.5rem, 12vw, 6.5rem);
+        font-weight: 700;
+        color: var(--navy);
+        line-height: 1;
+        margin-bottom: 0.75rem;
+      }
+      h1 {
+        font-family: 'Lora', Georgia, serif;
+        font-size: clamp(1.5rem, 4vw, 2rem);
+        color: var(--charcoal);
+        margin-bottom: 1rem;
+      }
+      p {
+        font-size: 0.95rem;
+        color: var(--medium-gray);
+        max-width: 500px;
+        margin: 0 auto 2rem auto;
+        line-height: 1.6;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        justify-content: center;
+        margin-bottom: 2.5rem;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 0.85rem 1.75rem;
+        border-radius: 0.5rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: var(--teal);
+        color: #fff;
+        border: none;
+        box-shadow: 0 4px 12px rgba(61, 154, 158, 0.25);
+      }
+      .btn-primary:hover {
+        background: var(--teal-hover);
+        transform: translateY(-1px);
+      }
+      .btn-outline {
+        background: transparent;
+        color: var(--navy);
+        border: 2px solid var(--navy);
+      }
+      .btn-outline:hover {
+        background: rgba(30, 58, 95, 0.05);
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 0.75rem;
+        text-align: left;
+        border-top: 1px solid var(--border);
+        padding-top: 2rem;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--border);
+        padding: 1rem;
+        border-radius: 0.5rem;
+        text-decoration: none;
+        color: inherit;
+        transition: all 0.2s;
+      }
+      .card:hover {
+        border-color: var(--teal);
+        transform: translateY(-2px);
+      }
+      .card-title {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--navy);
+        margin-bottom: 0.25rem;
+      }
+      .card-desc {
+        font-size: 0.75rem;
+        color: var(--medium-gray);
+      }
+      footer {
+        background: var(--navy);
+        color: rgba(250, 251, 252, 0.7);
+        padding: 1.5rem;
+        text-align: center;
+        font-size: 0.75rem;
+        border-top: 1px solid rgba(255,255,255,0.1);
+      }
+      footer a { color: var(--blue); text-decoration: none; }
+      footer a:hover { text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/" class="brand">
+        <picture>
+          <source type="image/avif" srcset="/images/logo.avif" />
+          <source type="image/webp" srcset="/images/logo.webp" />
+          <source type="image/png" srcset="/images/logo.png" />
+          <img src="/images/logo.png" alt="MedX Research Center Logo" width="36" height="36" onerror="this.src='https://i.imgur.com/Gm3EMvW.png'" />
+        </picture>
+        <div>
+          <span class="brand-name">MedX Research</span>
+          <span class="brand-sub">Center &bull; UK Registered</span>
+        </div>
+      </a>
+      <a href="https://wa.me/447956950181" target="_blank" rel="noopener noreferrer" style="color:#fff; text-decoration:none; font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.05em;">
+        WhatsApp Help
+      </a>
+    </header>
+
+    <main>
+      <div class="container">
+        <div class="badge">
+          <span class="dot"></span>
+          Error 404 &bull; Page Not Found
+        </div>
+        <div class="error-code">404</div>
+        <h1>Resource Not Found</h1>
+        <p>
+          The medical research page or publication resource you requested does not exist or may have been relocated.
+        </p>
+
+        <div class="actions">
+          <a href="/" class="btn btn-primary">Return to Homepage</a>
+          <a href="/services" class="btn btn-outline">Our Services</a>
+          <a href="/contact" class="btn btn-outline">Contact Us</a>
+        </div>
+
+        <div class="cards">
+          <a href="/services" class="card">
+            <div class="card-title">Services</div>
+            <div class="card-desc">Protocol design, statistical modeling, and publication guidance.</div>
+          </a>
+          <a href="/research-support" class="card">
+            <div class="card-title">Research Support</div>
+            <div class="card-desc">End-to-end support for clinical trials and thesis candidates.</div>
+          </a>
+          <a href="/membership" class="card">
+            <div class="card-title">Membership</div>
+            <div class="card-desc">Join our professional medical research community.</div>
+          </a>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <p>
+        &copy; 2026 MedX Research Center. Registered in the United Kingdom.
+        Need urgent assistance? Contact <a href="mailto:info@medxrc.com">info@medxrc.com</a>.
+      </p>
+    </footer>
+  </body>
+</html>

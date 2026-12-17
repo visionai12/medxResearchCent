@@ -30,6 +30,7 @@ export default function Navbar({ currentPage, setCurrentPage }: NavbarProps) {
     { name: 'Why Choose Us', id: 'why-choose-us' as const },
     { name: 'Research Support', id: 'research-support' as const },
     { name: 'Membership', id: 'membership' as const },
+    { name: 'Portal', id: 'portal' as const },
     { name: 'Contact', id: 'contact' as const },
   ];
 
@@ -82,14 +83,24 @@ export default function Navbar({ currentPage, setCurrentPage }: NavbarProps) {
             className="flex items-center gap-3 group text-left cursor-pointer focus:outline-none"
             id="nav-brand-logo"
           >
-            <div className="relative h-11 w-11 rounded-lg overflow-hidden bg-white shadow-sm border border-[#E5E8EB] flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
-              <img
-                src="https://i.imgur.com/T8C5u8W.jpeg"
-                alt="MedX Research Center Logo"
-                className="h-full w-full object-cover"
-                referrerPolicy="no-referrer"
-                decoding="async"
-              />
+            <div className="relative h-11 w-11 rounded-lg overflow-hidden bg-white shadow-sm border border-[#E5E8EB] flex items-center justify-center transition-transform duration-300 group-hover:scale-105 p-1">
+              <picture className="h-full w-full flex items-center justify-center">
+                <source type="image/avif" srcSet="/images/logo.avif" />
+                <source type="image/webp" srcSet="/images/logo.webp" />
+                <source type="image/png" srcSet="/images/logo.png" />
+                <img
+                  src="/images/logo.png"
+                  alt="MedX Research Center Logo"
+                  width="44"
+                  height="44"
+                  loading="eager"
+                  decoding="async"
+                  className="h-full w-full object-contain"
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).src = 'https://i.imgur.com/Gm3EMvW.png';
+                  }}
+                />
+              </picture>
             </div>
             <div className="flex flex-col">
               <span className="font-display font-serif font-bold text-base leading-tight text-[#1E3A5F] tracking-tight uppercase">

@@ -105,14 +105,24 @@ export default function Hero({ setCurrentPage }: HeroProps) {
               <div className="absolute inset-12 border border-white/10 rounded-full opacity-30"></div>
 
               {/* Central Core Circle Graphic with Logo & High-tech visualization */}
-              <div className="absolute w-56 h-56 rounded-full bg-white shadow-2xl border-4 border-slate-200 flex items-center justify-center overflow-hidden z-20 group">
-                <img
-                  src="https://i.imgur.com/T8C5u8W.jpeg"
-                  alt="MedX Research Logo Graphic"
-                  className="w-40 h-40 object-contain transition-transform duration-500 group-hover:scale-110"
-                  referrerPolicy="no-referrer"
-                decoding="async"
-                />
+              <div className="absolute w-56 h-56 rounded-full bg-white shadow-2xl border-4 border-slate-200 flex items-center justify-center overflow-hidden z-20 group p-4">
+                <picture className="w-40 h-40 flex items-center justify-center">
+                  <source type="image/avif" srcSet="/images/logo.avif" />
+                  <source type="image/webp" srcSet="/images/logo.webp" />
+                  <source type="image/png" srcSet="/images/logo.png" />
+                  <img
+                    src="/images/logo.png"
+                    alt="MedX Research Logo Graphic"
+                    width="160"
+                    height="160"
+                    loading="eager"
+                    decoding="async"
+                    className="w-40 h-40 object-contain transition-transform duration-500 group-hover:scale-110"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = 'https://i.imgur.com/Gm3EMvW.png';
+                    }}
+                  />
+                </picture>
               </div>
 
               {/* Floating Widget 1: Country Location */}
