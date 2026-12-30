@@ -106,21 +106,18 @@ export default function Hero({ setCurrentPage }: HeroProps) {
 
               {/* Central Core Circle Graphic with Logo & High-tech visualization */}
               <div className="absolute w-56 h-56 rounded-full bg-white shadow-2xl border-4 border-slate-200 flex items-center justify-center overflow-hidden z-20 group p-4">
-                <picture className="w-40 h-40 flex items-center justify-center">
+                <picture className="flex items-center">
                   <source type="image/avif" srcSet="/images/logo.avif" />
                   <source type="image/webp" srcSet="/images/logo.webp" />
                   <source type="image/png" srcSet="/images/logo.png" />
                   <img
                     src="/images/logo.png"
-                    alt="MedX Research Logo Graphic"
+                    alt="MedXrc - MedX Research Center logo"
                     width="160"
-                    height="160"
+                    height="63"
                     loading="eager"
                     decoding="async"
-                    className="w-40 h-40 object-contain transition-transform duration-500 group-hover:scale-110"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src = 'https://i.imgur.com/Gm3EMvW.png';
-                    }}
+                    className="w-40 h-auto object-contain transition-transform duration-500 group-hover:scale-110"
                   />
                 </picture>
               </div>

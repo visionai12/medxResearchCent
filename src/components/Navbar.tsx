@@ -83,33 +83,20 @@ export default function Navbar({ currentPage, setCurrentPage }: NavbarProps) {
             className="flex items-center gap-3 group text-left cursor-pointer focus:outline-none"
             id="nav-brand-logo"
           >
-            <div className="relative h-11 w-11 rounded-lg overflow-hidden bg-white shadow-sm border border-[#E5E8EB] flex items-center justify-center transition-transform duration-300 group-hover:scale-105 p-1">
-              <picture className="h-full w-full flex items-center justify-center">
-                <source type="image/avif" srcSet="/images/logo.avif" />
-                <source type="image/webp" srcSet="/images/logo.webp" />
-                <source type="image/png" srcSet="/images/logo.png" />
-                <img
-                  src="/images/logo.png"
-                  alt="MedX Research Center Logo"
-                  width="44"
-                  height="44"
-                  loading="eager"
-                  decoding="async"
-                  className="h-full w-full object-contain"
-                  onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).src = 'https://i.imgur.com/Gm3EMvW.png';
-                  }}
-                />
-              </picture>
-            </div>
-            <div className="flex flex-col">
-              <span className="font-display font-serif font-bold text-base leading-tight text-[#1E3A5F] tracking-tight uppercase">
-                MedX Research
-              </span>
-              <span className="text-[9px] uppercase tracking-widest text-[#4FA3D1] font-bold">
-                Center
-              </span>
-            </div>
+            <picture className="flex items-center shrink-0">
+              <source type="image/avif" srcSet="/images/logo.avif" />
+              <source type="image/webp" srcSet="/images/logo.webp" />
+              <source type="image/png" srcSet="/images/logo.png" />
+              <img
+                src="/images/logo.png"
+                alt="MedXrc - MedX Research Center"
+                width="91"
+                height="36"
+                loading="eager"
+                decoding="async"
+                className="h-10 w-auto max-w-none shrink-0 object-contain mix-blend-multiply transition-transform duration-300 group-hover:scale-105"
+              />
+            </picture>
           </button>
 
           {/* Desktop Navigation */}
