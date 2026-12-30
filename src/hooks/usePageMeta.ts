@@ -34,6 +34,16 @@ const PAGE_META: Record<PageType, { title: string; description: string }> = {
     description:
       'Contact MedX Research Center for clinical research consultation, statistical analysis, medical writing and scientific publication support across the UK. Reach us by form or WhatsApp.',
   },
+  portal: {
+    title: 'Research Project Portal | MedX Research Center',
+    description:
+      'Secure MedX Research Center portal for clients to follow their medical research, statistical analysis and scientific publication projects.',
+  },
+  '404': {
+    title: 'Page Not Found (404) | MedX Research Center',
+    description:
+      'The page you are looking for does not exist. Return to MedX Research Center for medical research consultancy and scientific publication support.',
+  },
 };
 
 const setMeta = (selector: string, attr: string, value: string) => {
@@ -44,7 +54,7 @@ const setMeta = (selector: string, attr: string, value: string) => {
 export const usePageMeta = (page: PageType) => {
   useEffect(() => {
     const { title, description } = PAGE_META[page];
-    const url = page === 'home' ? `${SITE_URL}/` : `${SITE_URL}/${page}`;
+    const url = page === 'home' || page === '404' ? `${SITE_URL}/` : `${SITE_URL}/${page}`;
 
     document.title = title;
     setMeta('meta[name="description"]', 'content', description);

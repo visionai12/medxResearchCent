@@ -3,6 +3,7 @@ import Navbar from './components/Navbar';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
 import Footer from './components/Footer';
 import { PageType } from './types';
+import { usePageMeta } from './hooks/usePageMeta';
 
 // Code-split route components to eliminate non-critical JavaScript from the critical render path
 const Home = lazy(() => import('./components/Home'));
@@ -26,25 +27,14 @@ const getInitialPage = (): PageType => {
   return '404';
 };
 
-const PAGE_TITLES: Record<PageType, string> = {
-  home: 'MedX Research Center | Medical Research & Scientific Publication Guidance',
-  services: 'Our Research & Publication Services | MedX Research Center',
-  'why-choose-us': 'Why Choose MedX | UK Registered Medical Research Support',
-  'research-support': 'Clinical Research Support Framework | MedX Research Center',
-  contact: 'Contact & Research Feasibility Intake | MedX Research Center',
-  membership: 'MedX Membership Community | Join MedX Research Center',
-  portal: 'Research Project Portal | MedX Research Center',
-  '404': 'Page Not Found (404) | MedX Research Center'
-};
-
 export default function App() {
   const [currentPage, setCurrentPage] = useState<PageType>(getInitialPage());
   const [serviceContext, setServiceContext] = useState<string>('');
 
-  // Synchronize browser title, canonical meta, and robots directives on navigation
-  useEffect(() => {
-    document.title = PAGE_TITLES[currentPage] || PAGE_TITLES.home;
+  usePageMeta(currentPage);
 
+  // Synchronize robots directives on navigation (title/description/canonical: usePageMeta)
+  useEffect(() => {
     let robotsMeta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
     if (currentPage === '404') {
       if (!robotsMeta) {

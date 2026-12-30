@@ -44,22 +44,19 @@ export default function Footer({ setCurrentPage }: FooterProps) {
           {/* Column 1: Brand Info */}
           <div className="lg:col-span-4 space-y-6">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-lg overflow-hidden bg-white p-1 border-2 border-[#E5E8EB] flex items-center justify-center">
-                <picture className="h-full w-full flex items-center justify-center">
+              <div className="rounded-lg bg-white px-2 py-1 border-2 border-[#E5E8EB] flex items-center justify-center">
+                <picture className="flex items-center">
                   <source type="image/avif" srcSet="/images/logo.avif" />
                   <source type="image/webp" srcSet="/images/logo.webp" />
                   <source type="image/png" srcSet="/images/logo.png" />
                   <img
                     src="/images/logo.png"
-                    alt="MedX Research Center Logo"
-                    width="40"
-                    height="40"
+                    alt="MedXrc - MedX Research Center"
+                    width="91"
+                    height="36"
                     loading="lazy"
                     decoding="async"
-                    className="h-full w-full object-contain"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).src = 'https://i.imgur.com/Gm3EMvW.png';
-                    }}
+                    className="h-9 w-auto object-contain"
                   />
                 </picture>
               </div>
